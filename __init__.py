@@ -59,5 +59,5 @@ def disable_keybind(self: KeybindType) -> None:
     active_keybinds.remove(self)
 
 
-KeybindType._enable = enable_keybind  # pyright: ignore[reportPrivateUsage]
-KeybindType._disable = disable_keybind  # pyright: ignore[reportPrivateUsage]
+KeybindType._enable = enable_keybind  # pyright: ignore[reportPrivateUsage]  # pyrefly: ignore[method-assign]
+KeybindType._disable = disable_keybind  # pyright: ignore[reportPrivateUsage]  # pyrefly: ignore[method-assign]
