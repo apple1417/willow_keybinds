@@ -11,9 +11,9 @@ jobs:
       uses: actions/checkout@v6
 
     - name: Check spelling
-      uses: crate-ci/typos@master
+      uses: crate-ci/typos@main
 
-  pyright:
+  type-check:
     runs-on: ubuntu-latest
 
     steps:
@@ -32,7 +32,7 @@ jobs:
       uses: actions/checkout@v6
       with:
         repository: bl-sdk/pyunrealsdk
-        path: .pyunrealsdk
+        path: pyunrealsdk
         submodules: recursive
 
     - name: Setup Python
@@ -41,18 +41,27 @@ jobs:
         python-version: ">=3.13"
 
     - name: Generate stubs
+      working-directory: pyunrealsdk
       run: |
-        cd .pyunrealsdk
         pip install -r stubgen/requirements.txt
         python -m stubgen WILLOW ../.stubs
-        cd ..
-        rm -r .pyunrealsdk
-        sed -i 's/# CI ADD STUB PATH HERE/stubPath = "..\/.stubs"\nextraPaths = ["..\/"]\nreportMissingModuleSource = false/' keybinds/pyproject.toml
+
+    - name: Add stubs to pyproject
+      run: >
+        sed -i
+        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/"]\nreportMissingModuleSource = false/'
+        -e 's/# CI ADD PYREFLY STUB PATH HERE/search-path = ["..\/.stubs", "..\/mods_base"]/'
+        keybinds/pyproject.toml
 
     - name: Run pyright
       uses: jakebailey/pyright-action@v3
       with:
-        working-directory: ${{ github.workspace }}/keybinds/
+        working-directory: keybinds
+
+    - name: Run pyrefly
+      uses: pyrefly-org/pyrefly@main
+      with:
+        working-directory: keybinds
 
   ruff:
     runs-on: ubuntu-latest
@@ -73,7 +82,7 @@ jobs:
       uses: actions/checkout@v6
       with:
         repository: bl-sdk/pyunrealsdk
-        path: .pyunrealsdk
+        path: pyunrealsdk
         submodules: recursive
 
     - name: Setup Python
@@ -82,13 +91,17 @@ jobs:
         python-version: ">=3.13"
 
     - name: Generate stubs
+      working-directory: pyunrealsdk
       run: |
-        cd .pyunrealsdk
         pip install -r stubgen/requirements.txt
         python -m stubgen WILLOW ../.stubs
-        cd ..
-        rm -r .pyunrealsdk
-        sed -i 's/# CI ADD STUB PATH HERE/stubPath = "..\/.stubs"\nextraPaths = ["..\/"]\nreportMissingModuleSource = false/' keybinds/pyproject.toml
+
+    - name: Add stubs to pyproject
+      run: >
+        sed -i
+        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/"]\nreportMissingModuleSource = false/'
+        -e 's/# CI ADD PYREFLY STUB PATH HERE/search-path = ["..\/.stubs", "..\/mods_base"]/'
+        keybinds/pyproject.toml
 
     - name: Run Ruff Linting
       uses: astral-sh/ruff-action@v4.0.0
